@@ -18,12 +18,12 @@ select * from reviews order by id desc;
 select * from business_costs;
 
 select * from authors where last_name = 'Milano';
-SELECT * FROM books where title LIKE '%Joy%';
+SELECT * FROM books where title LIKE '%How to Solve Your Own Murder %';
 select * from books where author_id = 105;
 SELECT * FROM customers where last_name = 'Müller';
 select * from events where event_date >= current_date order by event_date;
 Select * from events WHERE name LIKE '%Before%' order by event_date;
-Select * from order_items where book_id = 248 order by id desc;
+Select * from order_items where book_id = 388 order by id desc;
 SELECT * FROM books where hashtags iLike '%#reese%';
 SELECT * FROM books ORDER BY stock_quantity desc;
 select * from events where name like '%Book Circle%' order by event_date;
@@ -55,7 +55,7 @@ INSERT INTO business_costs (month_year, helpers, ss_helpers) VALUES
   ('2026-05-01', 1200.00, 384.00);
 
 INSERT INTO business_costs (month_year, rent, utilities, helpers, ss_helpers, autonomo, misc) VALUES 
-('2026-1-01', 200.00, 75.00, 1800.00, 576.00, 310.00, 100.00);
+('2026-12-01', 200.00, 150, 2100.00, 672.00, 310.00, 150.00);
 
 -- 3. SALES PERFORMANCE
 -- ==========================================================
@@ -101,7 +101,7 @@ SELECT * FROM books where author_id = 105;
 -- 4. INVENTORY & STOCK MANAGEMENT
 -- ==========================================================
 -- Critical Stock Levels (Lowest stock first)
-SELECT title, stock_quantity, price
+SELECT *
 FROM books
 ORDER BY stock_quantity ASC
 LIMIT 50;
@@ -207,7 +207,7 @@ JOIN orders o ON c.id = o.customer_id
 JOIN order_items oi ON o.id = oi.order_id
 JOIN books b ON oi.book_id = b.id
 JOIN authors a ON b.author_id = a.id
-WHERE b.title = '';
+WHERE b.title ILike '%Before%';
 -- Where b.author_id = 198;
 
 SELECT * FROM authors where last_name = 'Kysar';
@@ -294,10 +294,10 @@ FROM customers c
 JOIN orders o ON c.id = o.customer_id
 JOIN order_items oi ON o.id = oi.order_id
 JOIN books b ON oi.book_id = b.id
-WHERE b.title LIKE '%Greek%'
+WHERE b.title LIKE '%Before%'
   AND NOT EXISTS (
       SELECT 1 
       FROM event_registrations er 
       WHERE er.customer_id = c.id 
-        AND er.event_id = 111
+        AND er.event_id = 159
   );
