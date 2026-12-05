@@ -1,4 +1,7 @@
 "id","first_name","last_name","email","joined_date","gender","birthday"
+675,"Camille","Basset","Camille.Basset@tarifa.es","2026-12-03 19:33:46.181564",NULL,NULL
+674,"Eloísa","Vilela","Eloisa.Vilela@tarifa.es","2026-12-03 19:32:36.666197",NULL,NULL
+673,"Edite","Esteves","Edite.Esteves@tarifa.es","2026-12-03 19:31:22.046067",NULL,NULL
 672,"Eun-bi","Lee","Eun-bi.Lee@tarifa.es","2026-11-27 22:31:34.216277","female","2003-11-13"
 671,"Hye-ran","Lee","Hye-ran.Lee@tarifa.es","2026-11-27 22:30:09.928736","female","2023-08-08"
 670,"Victoria","Calderon","Victoria.Calderon@tarifa.es","2026-11-26 21:07:59.211965","female","1983-10-24"
