@@ -101,6 +101,9 @@ DEFAULT_TIME = time(20, 0)  # 8:00 PM / 20:00
 # Start date for the first event of this series (YYYY-MM-DD format)
 DEFAULT_START_DATE = "2026-09-19"
 
+# Default event type ID (3 corresponds to 'Movie / Party', 2 for 'Book event', 1 for 'Cooking')
+DEFAULT_EVENT_TYPE_ID = 3
+
 
 def get_next_weekday(start_date: datetime, target_weekday: int) -> datetime:
     """Calculate the next date matching a specific weekday on or after start_date.
@@ -150,6 +153,7 @@ def send_event_via_http(
     event_datetime: datetime,
     location: str,
     description: str,
+    event_type_id: int = DEFAULT_EVENT_TYPE_ID,
     web_url: str = DEFAULT_WEB_URL
 ) -> bool:
     """Send a POST request to add an event via the web application admin route.
@@ -159,6 +163,7 @@ def send_event_via_http(
         event_datetime: Datetime of the event.
         location: Venue location.
         description: Description of the event.
+        event_type_id: ID of the event type template in event_types table.
         web_url: Target admin endpoint URL.
 
     Returns:
@@ -171,7 +176,8 @@ def send_event_via_http(
         "name": event_name,
         "date": formatted_date,
         "location": location,
-        "description": description
+        "description": description,
+        "event_type_id": event_type_id
     }
 
     encoded_data = urllib.parse.urlencode(payload).encode("utf-8")
@@ -205,7 +211,10 @@ def generate_sql_file(
         output_filepath: Target filepath for the SQL script.
     """
     header_comment = "-- Auto-generated recurring events script\n"
-    insert_prefix = "INSERT INTO events (name, event_date, location, description) VALUES\n"
+    insert_prefix = (
+        "INSERT INTO events (name, event_date, location, description, "
+        "event_type_id) VALUES\n"
+    )
 
     value_rows = []
     for evt in events_list:
@@ -214,8 +223,12 @@ def generate_sql_file(
         safe_date = evt["date"].strftime("%Y-%m-%d %H:%M:%S")
         safe_loc = evt["location"].replace("'", "''")
         safe_desc = evt["description"].replace("'", "''")
+        type_id = evt.get("event_type_id", DEFAULT_EVENT_TYPE_ID)
 
-        row_str = f"('{safe_name}', '{safe_date}', '{safe_loc}', '{safe_desc}')"
+        row_str = (
+            f"('{safe_name}', '{safe_date}', '{safe_loc}', "
+            f"'{safe_desc}', {type_id})"
+        )
         value_rows.append(row_str)
 
     full_sql = header_comment + insert_prefix + ",\n".join(value_rows) + ";\n"
@@ -251,8 +264,10 @@ def insert_events_to_db(events_list: List[Dict[str, Any]]) -> bool:
         cursor = connection.cursor()
 
         query = """
-            INSERT INTO events (name, event_date, location, description)
-            VALUES (%s, %s, %s, %s);
+            INSERT INTO events (
+                name, event_date, location, description, event_type_id
+            )
+            VALUES (%s, %s, %s, %s, %s);
         """
 
         for evt in events_list:
@@ -262,7 +277,8 @@ def insert_events_to_db(events_list: List[Dict[str, Any]]) -> bool:
                     evt["name"],
                     evt["date"].strftime("%Y-%m-%d %H:%M:%S"),
                     evt["location"],
-                    evt["description"]
+                    evt["description"],
+                    evt.get("event_type_id", DEFAULT_EVENT_TYPE_ID)
                 )
             )
 
@@ -338,6 +354,15 @@ def main() -> None:
         help="Interval between events in weeks (default: 2 for fortnightly)"
     )
     parser.add_argument(
+        "--event-type-id",
+        type=int,
+        default=DEFAULT_EVENT_TYPE_ID,
+        help=(
+            "ID of the event type in event_types table "
+            "(default: 3 for 'Movie / Party', 2 for 'Book event', 1 for 'Cooking')"
+        )
+    )
+    parser.add_argument(
         "--mode",
         choices=["http", "sql", "db"],
         default="http",
@@ -384,7 +409,8 @@ def main() -> None:
             "name": args.name,
             "date": dt,
             "location": args.location,
-            "description": args.description
+            "description": args.description,
+            "event_type_id": args.event_type_id
         }
         for dt in scheduled_datetimes
     ]
@@ -392,6 +418,7 @@ def main() -> None:
     print("=" * 60)
     print(f" Scheduling Series: '{args.name}'")
     print(f" First Event Start Date: {first_datetime.strftime('%Y-%m-%d %H:%M')}")
+    print(f" Event Type ID: {args.event_type_id}")
     print(f" Frequency: Every {args.interval_weeks} weeks on weekday {args.weekday} at {args.hour:02d}:{args.minute:02d}")
     print(f" Total Occurrences: {args.occurrences}")
     print(f" Execution Mode: {args.mode.upper()}")
@@ -406,6 +433,7 @@ def main() -> None:
                 event_datetime=evt["date"],
                 location=evt["location"],
                 description=evt["description"],
+                event_type_id=evt["event_type_id"],
                 web_url=args.url
             ):
                 success_count += 1

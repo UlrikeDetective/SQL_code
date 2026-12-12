@@ -670,11 +670,20 @@ app.post('/admin/add-event', async (req, res) => {
   // Blank override fields stay NULL so the event inherits its type's defaults
   const orNull = v => (v === undefined || v === '' ? null : v);
   try {
+    let resolvedTypeId = event_type_id ? parseInt(event_type_id, 10) : null;
+    if (!resolvedTypeId || isNaN(resolvedTypeId)) {
+      // Fallback: look up default event type ('Book event' or first available type)
+      const defaultTypeRes = await db.query(
+        "SELECT id FROM event_types WHERE name = 'Book event' UNION ALL SELECT id FROM event_types LIMIT 1"
+      );
+      resolvedTypeId = defaultTypeRes.rows[0]?.id || 1;
+    }
+
     await db.query(
       `INSERT INTO events (name, event_date, location, description, event_type_id,
                            ticket_price, cost_per_person, fixed_cost, max_attendees)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [name, date, location, description, event_type_id,
+      [name, date, location, description, resolvedTypeId,
        orNull(ticket_price), orNull(cost_per_person), orNull(fixed_cost), orNull(max_attendees)]
     );
     res.redirect('/admin');

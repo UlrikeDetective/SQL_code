@@ -93,10 +93,13 @@ DEFAULT_WEB_URL = (
 DEFAULT_EVENT_NAME = "Design"
 DEFAULT_LOCATION = "the bookshop"
 DEFAULT_DESCRIPTION = "Finding beautys."
-DEFAULT_WEEKDAY = 3  # Friday (0 = Monday, 1 = Tuesday, ..., 4 = Friday)
+DEFAULT_WEEKDAY = 3  # Thursday (0 = Monday, 1 = Tuesday, 2 = Wednesday, 3 = Thursday)
 DEFAULT_TIME = time(20, 00)  # 20:00
 DEFAULT_RECURRENCE = "monthly"
-DEFAULT_NTH = 2  # Second Friday of the month
+DEFAULT_NTH = 2  # Second occurrence of the weekday in the month
+
+# Default event type ID (2 corresponds to 'Book event' in event_types table)
+DEFAULT_EVENT_TYPE_ID = 2
 
 # Start date for the first event of this series (YYYY-MM-DD format)
 DEFAULT_START_DATE = "2027-01-14"
@@ -109,13 +112,14 @@ EVENT_PRESETS: Dict[str, Dict[str, Any]] = {
         "location": "the bookshop",
         "description": "Finding beauty.",
         "start_date": "2027-01-14",
-        "weekday": 3,  # Friday
+        "weekday": 3,  # Thursday
         "hour": 20,
         "minute": 00,
         "recurrence": "monthly",
         "interval_weeks": 4,
-        "nth": 2,  # Second Friday of the month
-        "sql_output": "sql/insert_inner.sql"
+        "nth": 2,  # Second Thursday of the month
+        "sql_output": "sql/insert_inner.sql",
+        "event_type_id": 2
     }
 }
 
@@ -240,6 +244,7 @@ def send_event_via_http(
     event_datetime: datetime,
     location: str,
     description: str,
+    event_type_id: int = DEFAULT_EVENT_TYPE_ID,
     web_url: str = DEFAULT_WEB_URL
 ) -> bool:
     """Send a POST request to add an event via the web application admin route.
@@ -249,6 +254,7 @@ def send_event_via_http(
         event_datetime: Datetime of the event.
         location: Venue location.
         description: Description of the event.
+        event_type_id: ID of the event type template in event_types table.
         web_url: Target admin endpoint URL.
 
     Returns:
@@ -261,7 +267,8 @@ def send_event_via_http(
         "name": event_name,
         "date": formatted_date,
         "location": location,
-        "description": description
+        "description": description,
+        "event_type_id": event_type_id
     }
 
     encoded_data = urllib.parse.urlencode(payload).encode("utf-8")
@@ -295,7 +302,10 @@ def generate_sql_file(
         output_filepath: Target filepath for the SQL script.
     """
     header_comment = "-- Auto-generated recurring events script\n"
-    insert_prefix = "INSERT INTO events (name, event_date, location, description) VALUES\n"
+    insert_prefix = (
+        "INSERT INTO events (name, event_date, location, description, "
+        "event_type_id) VALUES\n"
+    )
 
     value_rows = []
     for evt in events_list:
@@ -304,8 +314,12 @@ def generate_sql_file(
         safe_date = evt["date"].strftime("%Y-%m-%d %H:%M:%S")
         safe_loc = evt["location"].replace("'", "''")
         safe_desc = evt["description"].replace("'", "''")
+        type_id = evt.get("event_type_id", DEFAULT_EVENT_TYPE_ID)
 
-        row_str = f"('{safe_name}', '{safe_date}', '{safe_loc}', '{safe_desc}')"
+        row_str = (
+            f"('{safe_name}', '{safe_date}', '{safe_loc}', "
+            f"'{safe_desc}', {type_id})"
+        )
         value_rows.append(row_str)
 
     full_sql = header_comment + insert_prefix + ",\n".join(value_rows) + ";\n"
@@ -341,8 +355,10 @@ def insert_events_to_db(events_list: List[Dict[str, Any]]) -> bool:
         cursor = connection.cursor()
 
         query = """
-            INSERT INTO events (name, event_date, location, description)
-            VALUES (%s, %s, %s, %s);
+            INSERT INTO events (
+                name, event_date, location, description, event_type_id
+            )
+            VALUES (%s, %s, %s, %s, %s);
         """
 
         for evt in events_list:
@@ -352,7 +368,8 @@ def insert_events_to_db(events_list: List[Dict[str, Any]]) -> bool:
                     evt["name"],
                     evt["date"].strftime("%Y-%m-%d %H:%M:%S"),
                     evt["location"],
-                    evt["description"]
+                    evt["description"],
+                    evt.get("event_type_id", DEFAULT_EVENT_TYPE_ID)
                 )
             )
 
@@ -458,6 +475,15 @@ def main() -> None:
         help="Path for generated SQL script when --mode=sql"
     )
     parser.add_argument(
+        "--event-type-id",
+        type=int,
+        default=DEFAULT_EVENT_TYPE_ID,
+        help=(
+            "ID of the event type in event_types table "
+            "(default: 2 for 'Book event', 1 for 'Cooking', 3 for 'Movie / Party')"
+        )
+    )
+    parser.add_argument(
         "--url",
         type=str,
         default=DEFAULT_WEB_URL,
@@ -489,7 +515,10 @@ def main() -> None:
             args.nth = preset["nth"]
         if not any(a.startswith("--sql-output") for a in sys.argv):
             args.sql_output = preset["sql_output"]
-
+        if "event_type_id" in preset and not any(
+            a.startswith("--event-type-id") for a in sys.argv
+        ):
+            args.event_type_id = preset["event_type_id"]
 
     # Parse starting date for the first event of the series
     if args.start_date:
@@ -524,7 +553,8 @@ def main() -> None:
             "name": args.name,
             "date": dt,
             "location": args.location,
-            "description": args.description
+            "description": args.description,
+            "event_type_id": args.event_type_id
         }
         for dt in scheduled_datetimes
     ]
@@ -532,6 +562,7 @@ def main() -> None:
     print("=" * 60)
     print(f" Scheduling Series: '{args.name}'")
     print(f" First Event Start Date: {first_datetime.strftime('%Y-%m-%d %H:%M')}")
+    print(f" Event Type ID: {args.event_type_id}")
     if args.recurrence == "monthly":
         nth_val = args.nth or ((first_datetime.day - 1) // 7 + 1)
         weekday_name = first_datetime.strftime("%A")
@@ -551,6 +582,7 @@ def main() -> None:
                 event_datetime=evt["date"],
                 location=evt["location"],
                 description=evt["description"],
+                event_type_id=evt["event_type_id"],
                 web_url=args.url
             ):
                 success_count += 1
