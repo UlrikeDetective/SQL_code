@@ -18,7 +18,7 @@ select * from reviews order by id desc;
 select * from business_costs;
 
 select * from authors where last_name = 'Milano';
-SELECT * FROM books where title LIKE '%How to Solve Your Own Murder %';
+SELECT * FROM books where title LIKE '%Book of Dust%';
 select * from books where author_id = 105;
 SELECT * FROM customers where last_name = 'Müller';
 select * from events where event_date >= current_date order by event_date;

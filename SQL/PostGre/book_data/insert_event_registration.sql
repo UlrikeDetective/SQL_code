@@ -5,22 +5,22 @@ WITH customers AS (
     JOIN order_items oi ON o.id = oi.order_id
     JOIN books b ON oi.book_id = b.id
     -- WHERE b.title = 'Such a Fun Age'
-	where b.id = 28
+	where b.id = 288
 	-- WHERE b.title ILIKE '%Before%'
 	-- WHERE b.hashtags ILIKE '%japan%' and b.genre_id = 9
 	-- WHERE b.genre_id = 35
-	-- where b.hashtags ILIKE '%nature%'
+	-- where b.hashtags ILIKE '%travel%'
 )
 SELECT 
-    195 AS event_id,
+    171 AS event_id,
     sc.customer_id,
     CURRENT_TIMESTAMP AS registered_at
 FROM customers sc
 LEFT JOIN event_registrations er 
-       ON er.event_id = 195 
+       ON er.event_id = 171 
       AND er.customer_id = sc.customer_id
 WHERE er.customer_id IS NULL  -- Exclude already registered customers
-  AND RANDOM() < 0.90;         -- Pick roughly 50% of eligible customers
+  AND RANDOM() < 0.95;         -- Pick roughly 50% of eligible customers
 
 
 -- 1. Create the trigger function
@@ -55,10 +55,10 @@ WITH selected_customers AS (
     JOIN order_items oi ON o.id = oi.order_id
     JOIN books b ON oi.book_id = b.id
     -- WHERE b.author_id = 221
-	-- where b.id = 391
+	where b.id = 23
 	-- where b.genre_id = 2
 	-- WHERE b.hashtags ILIKE '%reesesbookclub%'
-	WHERE b.hashtags ILIKE '%usa%'
+	-- WHERE b.hashtags ILIKE '%darkmaterials%'
 ),
 eligible_customers AS (
     -- 2. Exclude customers who already bought book 389 and pick ~50%
@@ -69,9 +69,9 @@ eligible_customers AS (
         FROM orders o_past
         JOIN order_items oi_past ON o_past.id = oi_past.order_id
         WHERE o_past.customer_id = sc.customer_id
-          AND oi_past.book_id = 28
+          AND oi_past.book_id = 288
     )
-    AND RANDOM() < 0.05
+    AND RANDOM() < 0.25
 ),
 new_orders AS (
     -- 3. Create the orders with total_amount
@@ -82,7 +82,7 @@ new_orders AS (
         b.price
     FROM eligible_customers ec
     CROSS JOIN books b
-    WHERE b.id = 28 AND b.stock_quantity >= 1 -- Ensure book is in stock
+    WHERE b.id = 288 AND b.stock_quantity >= 1 -- Ensure book is in stock
     RETURNING id AS order_id
 ),
 inserted_items AS (
@@ -90,12 +90,12 @@ inserted_items AS (
     INSERT INTO order_items (order_id, book_id, quantity, unit_price)
     SELECT 
         no.order_id,
-        28 AS book_id,
+        288 AS book_id,
         1 AS quantity,
         b.price AS unit_price
     FROM new_orders no
     CROSS JOIN books b
-    WHERE b.id = 28
+    WHERE b.id = 288
     RETURNING book_id, quantity
 )
 -- 5. Deduct stock_quantity in the books table for the purchased items

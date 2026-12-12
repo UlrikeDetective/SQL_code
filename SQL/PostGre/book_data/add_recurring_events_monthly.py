@@ -90,30 +90,30 @@ DEFAULT_WEB_URL = (
 )
 
 # Default event parameters for "Extra Work"
-DEFAULT_EVENT_NAME = "Inner Compass"
+DEFAULT_EVENT_NAME = "Design"
 DEFAULT_LOCATION = "the bookshop"
-DEFAULT_DESCRIPTION = "Philosophy, psychology, and democracy."
-DEFAULT_WEEKDAY = 5  # Friday (0 = Monday, 1 = Tuesday, ..., 4 = Friday)
+DEFAULT_DESCRIPTION = "Finding beautys."
+DEFAULT_WEEKDAY = 3  # Friday (0 = Monday, 1 = Tuesday, ..., 4 = Friday)
 DEFAULT_TIME = time(20, 00)  # 20:00
 DEFAULT_RECURRENCE = "monthly"
 DEFAULT_NTH = 2  # Second Friday of the month
 
 # Start date for the first event of this series (YYYY-MM-DD format)
-DEFAULT_START_DATE = "2026-10-10"
+DEFAULT_START_DATE = "2027-01-14"
 
 
 # Predefined event series configurations
 EVENT_PRESETS: Dict[str, Dict[str, Any]] = {
     "inner": {
-        "name": "Inner Compass",
+        "name": "Design",
         "location": "the bookshop",
-        "description": "Philosophy, psychology, and democracy.",
-        "start_date": "2026-10-10",
-        "weekday": 5,  # Friday
+        "description": "Finding beauty.",
+        "start_date": "2027-01-14",
+        "weekday": 3,  # Friday
         "hour": 20,
         "minute": 00,
         "recurrence": "monthly",
-        "interval_weeks": 2,
+        "interval_weeks": 4,
         "nth": 2,  # Second Friday of the month
         "sql_output": "sql/insert_inner.sql"
     }
@@ -140,8 +140,8 @@ def get_next_weekday(start_date: datetime, target_weekday: int) -> datetime:
 
 def generate_recurring_dates(
     first_event_datetime: datetime,
-    occurrences: int = 6,
-    interval_weeks: int = 2
+    occurrences: int = 12,
+    interval_weeks: int = 4
 ) -> List[datetime]:
     """Generate a series of recurring event timestamps starting from first_event_datetime.
 
