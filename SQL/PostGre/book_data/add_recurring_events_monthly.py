@@ -90,10 +90,10 @@ DEFAULT_WEB_URL = (
 )
 
 # Default event parameters for "Extra Work"
-DEFAULT_EVENT_NAME = "Design"
+DEFAULT_EVENT_NAME = "Fantasy and Superheros"
 DEFAULT_LOCATION = "the bookshop"
-DEFAULT_DESCRIPTION = "Finding beautys."
-DEFAULT_WEEKDAY = 3  # Thursday (0 = Monday, 1 = Tuesday, 2 = Wednesday, 3 = Thursday)
+DEFAULT_DESCRIPTION = "Fantasyland."
+DEFAULT_WEEKDAY = 2  # Thursday (0 = Monday, 1 = Tuesday, 2 = Wednesday, 3 = Thursday)
 DEFAULT_TIME = time(20, 00)  # 20:00
 DEFAULT_RECURRENCE = "monthly"
 DEFAULT_NTH = 2  # Second occurrence of the weekday in the month
@@ -102,22 +102,22 @@ DEFAULT_NTH = 2  # Second occurrence of the weekday in the month
 DEFAULT_EVENT_TYPE_ID = 2
 
 # Start date for the first event of this series (YYYY-MM-DD format)
-DEFAULT_START_DATE = "2027-01-14"
+DEFAULT_START_DATE = "2027-01-20"
 
 
 # Predefined event series configurations
 EVENT_PRESETS: Dict[str, Dict[str, Any]] = {
     "inner": {
-        "name": "Design",
+        "name": "Fantasy and Superheros",
         "location": "the bookshop",
-        "description": "Finding beauty.",
-        "start_date": "2027-01-14",
-        "weekday": 3,  # Thursday
+        "description": "Fantasyland.",
+        "start_date": "2027-01-20",
+        "weekday": 2,  # Wednesday
         "hour": 20,
         "minute": 00,
         "recurrence": "monthly",
         "interval_weeks": 4,
-        "nth": 2,  # Second Thursday of the month
+        "nth": 2,  # Second Wednesday of the month
         "sql_output": "sql/insert_inner.sql",
         "event_type_id": 2
     }

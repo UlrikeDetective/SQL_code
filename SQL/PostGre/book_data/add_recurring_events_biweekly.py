@@ -90,16 +90,16 @@ DEFAULT_WEB_URL = (
 )
 
 # Default event parameters for "Colourful Kitchen"
-DEFAULT_EVENT_NAME = "Movie night"
-DEFAULT_LOCATION = "the bookshop"
+DEFAULT_EVENT_NAME = "Colourful kitchen"
+DEFAULT_LOCATION = "the bookshop - kitchen"
 DEFAULT_DESCRIPTION = (
-    "Bi-weekly Movie night."
+    "Bi-weekly community cooking workshop exploring vibrant seasonal recipes. Cool noodles for hot days. Master the art of Soba."
 )
-DEFAULT_WEEKDAY = 6  # Monday (0 = Monday, 1 = Tuesday, 2 = Wednesday...)
+DEFAULT_WEEKDAY = 2  # Monday (0 = Monday, 1 = Tuesday, 2 = Wednesday...)
 DEFAULT_TIME = time(20, 0)  # 8:00 PM / 20:00
 
 # Start date for the first event of this series (YYYY-MM-DD format)
-DEFAULT_START_DATE = "2026-09-19"
+DEFAULT_START_DATE = "2027-01-27"
 
 # Default event type ID (3 corresponds to 'Movie / Party', 2 for 'Book event', 1 for 'Cooking')
 DEFAULT_EVENT_TYPE_ID = 3
