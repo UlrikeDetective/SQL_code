@@ -18,15 +18,15 @@ select * from reviews order by id desc;
 select * from business_costs;
 
 select * from authors where last_name = 'Milano';
-SELECT * FROM books where title LIKE '%Book of Dust%';
+SELECT * FROM books where title LIKE '%Blazing%';
 select * from books where author_id = 105;
 SELECT * FROM customers where last_name = 'Müller';
 select * from events where event_date >= current_date order by event_date;
 Select * from events WHERE name LIKE '%Before%' order by event_date;
 Select * from order_items where book_id = 388 order by id desc;
-SELECT * FROM books where hashtags iLike '%#reese%';
-SELECT * FROM books ORDER BY stock_quantity desc;
-select * from events where name like '%Book Circle%' order by event_date;
+SELECT * FROM books where hashtags iLike '%#decoration%';
+SELECT * FROM books ORDER BY stock_quantity;
+select * from events where name like '%Curious Cosmos%' order by event_date;
 SELECT * FROM orders where customer_id = 658 ORDER BY id DESC;
 
 -- 2. CUSTOMER METRICS
