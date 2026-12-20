@@ -26,7 +26,7 @@ Select * from events WHERE name LIKE '%Before%' order by event_date;
 Select * from order_items where book_id = 388 order by id desc;
 SELECT * FROM books where hashtags iLike '%#decoration%';
 SELECT * FROM books ORDER BY stock_quantity;
-select * from events where name like '%Curious Cosmos%' order by event_date;
+select * from events where name like '%Colourful Kitchen%' order by event_date;
 SELECT * FROM orders where customer_id = 658 ORDER BY id DESC;
 
 -- 2. CUSTOMER METRICS
