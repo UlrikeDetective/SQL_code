@@ -90,6 +90,9 @@
         --meditation:      light-dark(#274A78, #4274B0);
         --on-meditation:   #FFFFFF;
         --meditation-edge: light-dark(#16304F, #8DC0E8);
+        --workshop:        light-dark(#8C5209, #DDA15E);
+        --on-workshop:     #FFFFFF;
+        --workshop-edge:   light-dark(#5C3504, #F5D58A);
     }
     .lesson-item.meditation {
         background-color: var(--meditation);
@@ -100,6 +103,16 @@
     .lesson-item.meditation.full { border-left-color: #FFC9C2; }
     .lesson-item.meditation.booked { border-color: #F5D58A; }
     .lesson-item.meditation.cancelled { color: rgb(255 255 255 / 0.75); }
+
+    .lesson-item.workshop {
+        background-color: var(--workshop);
+        color: var(--on-workshop);
+        border-left-color: var(--workshop-edge);
+    }
+    .lesson-item.workshop.almost-full { border-left-color: #F5D58A; }
+    .lesson-item.workshop.full { border-left-color: #FFC9C2; }
+    .lesson-item.workshop.booked { border-color: #F5D58A; }
+    .lesson-item.workshop.cancelled { color: rgb(255 255 255 / 0.75); }
 
     .lesson-item.past { opacity: 0.6; }
 
@@ -126,6 +139,7 @@
     .swatch.faded { opacity: 0.6; }
     .text-sun { color: var(--sun); }
     .text-meditation { color: var(--meditation); }
+    .text-workshop { color: var(--workshop); }
     .legend-dots { display: inline-flex; gap: 3px; margin-right: 4px; }
 
     @media (max-width: 640px) {
@@ -164,8 +178,8 @@
                             {% if lesson.0 == day %}
                                 {% for l in lesson.1 %}
                                     <a href="{% url 'book_lesson' l.id %}" class="lesson-link">
-                                        <div class="lesson-item {% if l.lesson_type == 'MEDITATION' %}meditation{% endif %} {% if not l.is_in_future %}past{% elif l.id in booked_lesson_ids %}booked{% elif l.is_cancelled %}cancelled{% elif l.is_full %}full{% elif l.is_almost_full %}almost-full{% endif %}">
-                                            <span class="lesson-time">{% if l.id in booked_lesson_ids %}<span class="dot dot-{{ l.dot_index }}" aria-hidden="true"></span><span class="visually-hidden">Booked: </span>{% endif %}{% if l.lesson_type == 'MEDITATION' %}<span class="visually-hidden">Meditation </span>{% endif %}{{ l.time|time:"H:i" }}</span>
+                                        <div class="lesson-item {% if l.lesson_type == 'MEDITATION' %}meditation{% elif l.lesson_type == 'WORKSHOP_4H' or l.lesson_type == 'WORKSHOP_8H' %}workshop{% endif %} {% if not l.is_in_future %}past{% elif l.id in booked_lesson_ids %}booked{% elif l.is_cancelled %}cancelled{% elif l.is_full %}full{% elif l.is_almost_full %}almost-full{% endif %}">
+                                            <span class="lesson-time">{% if l.id in booked_lesson_ids %}<span class="dot dot-{{ l.dot_index }}" aria-hidden="true"></span><span class="visually-hidden">Booked: </span>{% endif %}{% if l.lesson_type == 'MEDITATION' %}<span class="visually-hidden">Meditation </span>{% elif l.lesson_type == 'WORKSHOP_4H' or l.lesson_type == 'WORKSHOP_8H' %}<span class="visually-hidden">Workshop </span>{% endif %}{{ l.time|time:"H:i" }}</span>
                                             <span class="spots-count">{{ l.attendee_count }}/{{ l.max_students }}</span>
                                         </div>
                                     </a>
@@ -184,6 +198,7 @@
     <div class="legend">
         <p><span class="swatch text-primary" aria-hidden="true">■</span> Morning Yoga (Open)</p>
         <p><span class="swatch text-meditation" aria-hidden="true">■</span> Meditation (Open)</p>
+        <p><span class="swatch text-workshop" aria-hidden="true">■</span> Workshops (4h / 8h)</p>
         <p><span class="legend-dots" aria-hidden="true"><span class="dot dot-0"></span><span class="dot dot-2"></span><span class="dot dot-3"></span></span> <strong>Booked Session</strong> (each gets its own colour)</p>
         <p><span class="swatch text-sun" aria-hidden="true">■</span> Almost Full (3 or fewer spots)</p>
         <p><span class="swatch text-danger" aria-hidden="true">■</span> Full Session</p>

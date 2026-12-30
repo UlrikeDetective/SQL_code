@@ -150,6 +150,73 @@
             border-bottom: 1px solid var(--line);
         }
     }
+
+    /* ---------- Pricing Schedule & Banner ---------- */
+    .pricing-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+        padding: 0.85rem 1.15rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--line);
+        background: var(--surface-soft);
+        font-size: 0.95rem;
+    }
+    .pricing-banner.upcoming-2027 {
+        border-color: var(--sun);
+        background: var(--sun-soft);
+    }
+    .pricing-banner.current-2027 {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+    }
+    .btn-small {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.85rem;
+    }
+    .price-history-card {
+        margin-top: 2rem;
+    }
+    .price-history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        margin-top: 0.75rem;
+    }
+    .price-history-table th,
+    .price-history-table td {
+        padding: 0.6rem 0.8rem;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+    }
+    .price-history-table th {
+        background: var(--surface-soft);
+        font-weight: 700;
+        color: var(--text);
+    }
+    .price-history-table .price-col {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+    .price-history-table .highlight {
+        color: var(--primary);
+        font-weight: 700;
+    }
+    .tag-new {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        background: var(--primary-soft);
+        color: var(--primary);
+        padding: 2px 6px;
+        border-radius: 6px;
+        margin-left: 0.4rem;
+    }
 </style>
 {% endblock %}
 
@@ -159,6 +226,29 @@
     <p class="packages-intro muted">
         Already have a pack? <a href="{% url 'check_balance' %}" class="link-strong">Check your remaining lessons</a>
     </p>
+
+    <!-- Pricing Announcement Banner -->
+    {% if not is_new_pricing %}
+        <div class="pricing-banner upcoming-2027">
+            <div>
+                <strong>📢 Notice:</strong> New package prices &amp; workshops start on <strong>1st of January 2027</strong>.
+                <span class="muted">(Viewing: <strong>{% if active_schedule == '2027' %}2027 New Pricing{% else %}2026 Current Rates{% endif %}</strong>)</span>
+            </div>
+            <div>
+                {% if active_schedule == '2027' %}
+                    <a href="{% url 'packages' %}?pricing=2026" class="btn btn-secondary btn-small">View 2026 Rates</a>
+                {% else %}
+                    <a href="{% url 'packages' %}?pricing=2027" class="btn btn-secondary btn-small">Preview / Buy 2027 Rates</a>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="pricing-banner current-2027">
+            <div>
+                <strong>🪷 2027 Season Pricing:</strong> New package rates and workshops are now in effect (started 1 January 2027).
+            </div>
+        </div>
+    {% endif %}
 
     <!-- Step 1: who is buying -->
     <section class="card" aria-labelledby="account-title">
@@ -219,6 +309,7 @@
 
         <form class="buy-form" action="{% url 'buy_package' %}" method="post">
             {% csrf_token %}
+            <input type="hidden" name="pricing_schedule" value="{{ active_schedule }}">
             <fieldset{% if not session_email %} disabled aria-describedby="buy-hint"{% endif %}>
                 <label for="package" class="label">Package</label>
                 <div class="buy-row">
@@ -235,6 +326,13 @@
                                 <option value="{{ option.key }}"><span class="opt-label">{{ option.label }}</span><span class="opt-sep"> — </span><span class="opt-price">{{ option.price }}€</span></option>
                             {% endfor %}
                         </optgroup>
+                        {% if workshop_options %}
+                        <optgroup label="Workshops">
+                            {% for option in workshop_options %}
+                                <option value="{{ option.key }}"><span class="opt-label">{{ option.label }}</span><span class="opt-sep"> — </span><span class="opt-price">{{ option.price }}€</span></option>
+                            {% endfor %}
+                        </optgroup>
+                        {% endif %}
                     </select>
                     <button type="submit" class="btn">Buy now</button>
                 </div>
@@ -243,6 +341,80 @@
                 <p class="buy-hint small muted" id="buy-hint">Log in or create an account above to buy a package.</p>
             {% endif %}
         </form>
+    </section>
+
+    <!-- Price History & Overview Section -->
+    <section class="card price-history-card" aria-labelledby="history-title">
+        <h3 class="step-title" id="history-title">
+            <span class="step-number" aria-hidden="true">🏷️</span> Price Schedule &amp; History
+        </h3>
+        <p class="small muted">
+            New rates and workshop offerings start on <strong>1st of January 2027</strong>.
+            Existing packages purchased prior to 2027 remain valid until all sessions are used.
+        </p>
+
+        <div style="overflow-x: auto;">
+            <table class="price-history-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Offering</th>
+                        <th class="price-col">2026 Price</th>
+                        <th class="price-col">2027 Price (New)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="4"><strong>Yoga</strong></td>
+                        <td>Single Lesson</td>
+                        <td class="price-col muted">15.00 €</td>
+                        <td class="price-col highlight">17.00 €</td>
+                    </tr>
+                    <tr>
+                        <td>3 Lessons</td>
+                        <td class="price-col muted">40.00 €</td>
+                        <td class="price-col highlight">45.00 €</td>
+                    </tr>
+                    <tr>
+                        <td>5 Lessons</td>
+                        <td class="price-col muted">55.00 €</td>
+                        <td class="price-col highlight">65.00 €</td>
+                    </tr>
+                    <tr>
+                        <td>10 Lessons</td>
+                        <td class="price-col muted">100.00 €</td>
+                        <td class="price-col highlight">115.00 €</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="3"><strong>Meditation</strong></td>
+                        <td>Single Session</td>
+                        <td class="price-col muted">5.00 €</td>
+                        <td class="price-col highlight">7.00 €</td>
+                    </tr>
+                    <tr>
+                        <td>3 Sessions <span class="tag-new">New</span></td>
+                        <td class="price-col muted">—</td>
+                        <td class="price-col highlight">20.00 €</td>
+                    </tr>
+                    <tr>
+                        <td>5 Sessions</td>
+                        <td class="price-col muted">20.00 €</td>
+                        <td class="price-col highlight">25.00 €</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2"><strong>Workshops</strong></td>
+                        <td>Yoga Workshop (4 hours) <span class="tag-new">New</span></td>
+                        <td class="price-col muted">—</td>
+                        <td class="price-col highlight">50.00 €</td>
+                    </tr>
+                    <tr>
+                        <td>Workshop (8 hours) <span class="tag-new">New</span></td>
+                        <td class="price-col muted">—</td>
+                        <td class="price-col highlight">100.00 €</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 </div>
 {% endblock %}

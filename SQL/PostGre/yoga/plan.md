@@ -9,15 +9,41 @@ The project is a learning-focused implementation using **Django** and **PostgreS
 The objective is to build a full-stack web application for a beach yoga business in Tarifa using **Django** and **PostgreSQL**. The system will manage student bookings (front end) and business operations/analytics (back end).
 
 ## 2. Business Financial Parameters
-Based on the project requirements, the system must hardcode or allow configuration of the following:
 
-### Income (Lesson Packages)
-*   **Single Lesson:** 15.00 €
-*   **3 Lessons:** 40.00 €
-*   **5 Lessons:** 50.00 €
-*   **10 Lessons:** 100.00 €
+### 2.1 Package Pricing & Historical Evolution
 
-### Expenses (Cost of Doing Business)
+The studio employs a tier-based package model for both regular morning beach yoga, evening sunset meditation, and intensive weekend workshops. Pricing was revised for the 2027 season, taking effect on **1st of January 2027**.
+
+#### Price History Comparison Table
+
+| Category | Offering | 2026 Price (Until Dec 31, 2026) | 2027 Price (Effective Jan 1, 2027) | Adjustment | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Yoga** | Single Lesson | 15.00 € | 17.00 € | +2.00 € (+13.3%) | Price adjusted |
+| **Yoga** | 3 Lessons Pack | 40.00 € | 45.00 € | +5.00 € (+12.5%) | Price adjusted |
+| **Yoga** | 5 Lessons Pack | 55.00 € *(50.00 € early plan)* | 65.00 € | +10.00 € (+18.2%) | Price adjusted |
+| **Yoga** | 10 Lessons Pack | 100.00 € | 115.00 € | +15.00 € (+15.0%) | Price adjusted |
+| **Meditation** | Single Session | 5.00 € | 7.00 € | +2.00 € (+40.0%) | Price adjusted |
+| **Meditation** | 3 Sessions Pack | — | 20.00 € | New offering | **NEW in 2027** |
+| **Meditation** | 5 Sessions Pack | 20.00 € | 25.00 € | +5.00 € (+25.0%) | Price adjusted |
+| **Workshops** | Yoga Workshop (4 hours) | — | 50.00 € | New offering | **NEW in 2027** |
+| **Workshops** | Workshop (8 hours) | — | 100.00 € | New offering | **NEW in 2027** |
+
+#### Pricing Era Details
+
+1. **2026 Season (Launch & Baseline, through Dec 31, 2026):**
+   *   **Morning Yoga:** Single (15 €), 3-pack (40 €), 5-pack (55 €), 10-pack (100 €).
+   *   **Sunset Meditation:** Single (5 €), 5-pack (20 €).
+   *   Packages purchased in 2026 remain valid until remaining credits are exhausted.
+
+2. **2027 Season (Effective 1st of January 2027):**
+   *   **Morning Yoga:** Single (17 €), 3-pack (45 €), 5-pack (65 €), 10-pack (115 €).
+   *   **Sunset Meditation:** Single (7 €), 3-pack (20 € - *new addition*), 5-pack (25 €).
+   *   **Intensive Workshops (New Category):**
+       *   **Yoga Workshop (4 hours):** 50.00 € per session.
+       *   **Workshop (8 hours):** 100.00 € per full-day intensive.
+   *   **System Implementation:** Automatically switches active rates when `date >= 2027-01-01`, with preview and early-booking support via the package selection interface.
+
+### 2.2 Expenses (Cost of Doing Business)
 *   **Yoga Mats (Inventory):**
     *   10 mats: 31.33 € / piece
     *   20 mats: 31.05 € / piece
@@ -58,6 +84,13 @@ Based on the project requirements, the system must hardcode or allow configurati
 2.  **Monthly Calendar:** [DONE] Past lesson fading and status highlighting.
 3.  **Owner Dashboard:** [DONE] Balanced three-column grid with financial overview table.
 4.  **Public Booking:** [DONE] Self-service cancellation and status messages.
+
+### Phase 5: 2027 Season Pricing & Workshop Expansion [COMPLETED]
+1.  **Price Increase Implementation:** [DONE] Updated Yoga packages (17€, 45€, 65€, 115€) and Meditation packages (7€, 20€, 25€).
+2.  **Workshop Offerings:** [DONE] Added 4-hour (50€) and 8-hour (100€) workshops to data models, migrations, views, and calendar legend.
+3.  **Date-Effective Scheduling:** [DONE] System automatically applies 2027 rates starting 1st of January 2027 while preserving historical 2026 purchases and supporting early preview.
+4.  **Public Transparency:** [DONE] Interactive package selector with schedule toggle and comprehensive price history table on the packages page.
+5.  **Automated Testing:** [DONE] Full test coverage with 18 unit tests validating purchases, booking deduction, calendar rendering, and date transition.
 
 ## 7. Color Theme (Implemented)
 * **Theme:** Wind, Whitewash, and the Strait.

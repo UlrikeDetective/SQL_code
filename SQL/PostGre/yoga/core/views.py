@@ -15,9 +15,11 @@ def lessons_month_url(lesson):
     return f"{reverse('lessons')}?year={lesson.date.year}&month={lesson.date.month}"
 
 
-# Packages offered on the packages page. The price is looked up here on purchase,
-# so the form only ever sends the key.
-PACKAGE_OPTIONS = [
+# Date when new 2027 prices take effect
+PRICING_2027_START_DATE = date(2027, 1, 1)
+
+# Historical packages (in effect until December 31, 2026)
+PACKAGE_OPTIONS_2026 = [
     {'key': 'yoga-1', 'label': 'Single Lesson', 'package_type': 'YOGA', 'lessons': 1, 'price': 15},
     {'key': 'yoga-3', 'label': '3 Lessons', 'package_type': 'YOGA', 'lessons': 3, 'price': 40},
     {'key': 'yoga-5', 'label': '5 Lessons', 'package_type': 'YOGA', 'lessons': 5, 'price': 55},
@@ -25,7 +27,72 @@ PACKAGE_OPTIONS = [
     {'key': 'meditation-1', 'label': '1 Meditation Session', 'package_type': 'MEDITATION', 'lessons': 1, 'price': 5},
     {'key': 'meditation-5', 'label': '5 Meditation Sessions', 'package_type': 'MEDITATION', 'lessons': 5, 'price': 20},
 ]
-PACKAGES_BY_KEY = {option['key']: option for option in PACKAGE_OPTIONS}
+
+# New packages and updated pricing starting 1st of January 2027:
+# - Yoga: Single 17€, 3 lessons 45€, 5 lessons 65€, 10 lessons 115€
+# - Meditation: Single 7€, 3 lessons 20€ (new), 5 lessons 25€
+# - Workshops: Yoga Workshop (4 hours) 50€, Workshop (8 hours) 100€
+PACKAGE_OPTIONS_2027 = [
+    {'key': 'yoga-1', 'label': 'Single Lesson', 'package_type': 'YOGA', 'lessons': 1, 'price': 17},
+    {'key': 'yoga-3', 'label': '3 Lessons', 'package_type': 'YOGA', 'lessons': 3, 'price': 45},
+    {'key': 'yoga-5', 'label': '5 Lessons', 'package_type': 'YOGA', 'lessons': 5, 'price': 65},
+    {'key': 'yoga-10', 'label': '10 Lessons', 'package_type': 'YOGA', 'lessons': 10, 'price': 115},
+    {'key': 'meditation-1', 'label': '1 Meditation Session', 'package_type': 'MEDITATION', 'lessons': 1, 'price': 7},
+    {'key': 'meditation-3', 'label': '3 Meditation Sessions', 'package_type': 'MEDITATION', 'lessons': 3, 'price': 20},
+    {'key': 'meditation-5', 'label': '5 Meditation Sessions', 'package_type': 'MEDITATION', 'lessons': 5, 'price': 25},
+    {'key': 'workshop-4h', 'label': 'Yoga Workshop (4 hours)', 'package_type': 'WORKSHOP_4H', 'lessons': 1, 'price': 50},
+    {'key': 'workshop-8h', 'label': 'Workshop (8 hours)', 'package_type': 'WORKSHOP_8H', 'lessons': 1, 'price': 100},
+]
+
+
+def get_package_options(target_date=None, schedule=None):
+    """
+    Return the package options effective for the given date or schedule.
+
+    Parameters:
+        target_date (date, optional): Date to check against PRICING_2027_START_DATE.
+        schedule (str, optional): Explicit schedule name ('2026' or '2027').
+
+    Returns:
+        list[dict]: List of package dictionaries.
+    """
+    if schedule == '2027':
+        return PACKAGE_OPTIONS_2027
+    if schedule == '2026':
+        return PACKAGE_OPTIONS_2026
+
+    if target_date is None:
+        target_date = date.today()
+
+    if target_date >= PRICING_2027_START_DATE:
+        return PACKAGE_OPTIONS_2027
+    return PACKAGE_OPTIONS_2026
+
+
+def get_package_by_key(key, target_date=None, schedule=None):
+    """
+    Look up a package option by its key for a specific date or schedule.
+
+    Falls back to searching both schedules so keys remain identifiable.
+    """
+    active_options = get_package_options(target_date=target_date, schedule=schedule)
+    for option in active_options:
+        if option['key'] == key:
+            return option
+
+    # Fallback to check across all options (2027 prioritized if 2027 key)
+    for option in PACKAGE_OPTIONS_2027:
+        if option['key'] == key:
+            return option
+    for option in PACKAGE_OPTIONS_2026:
+        if option['key'] == key:
+            return option
+    return None
+
+
+# Default active options based on today's date for backward compatibility
+PACKAGE_OPTIONS = get_package_options(date.today())
+PACKAGES_BY_KEY = {option['key']: option for option in (PACKAGE_OPTIONS_2027 + PACKAGE_OPTIONS_2026)}
 
 
 def log_in_customer(request, customer):
@@ -135,10 +202,10 @@ def book_lesson(request, lesson_id):
                     package.remaining_lessons -= 1
                     package.save()
                     lesson.attendees.add(customer)
-                    type_display = "yoga" if lesson.lesson_type == "YOGA" else "meditation"
+                    type_display = lesson.get_lesson_type_display().lower()
                     messages.success(request, f"Successfully booked! You have {package.remaining_lessons} {type_display} sessions left in your pack.")
                 else:
-                    type_display = "Yoga" if lesson.lesson_type == "YOGA" else "Meditation"
+                    type_display = lesson.get_lesson_type_display()
                     messages.error(request, f"No active {type_display} package found. Please buy a package first.")
                     return redirect('packages')
             return redirect(lessons_month_url(lesson))
@@ -181,7 +248,7 @@ def cancel_booking(request, lesson_id):
             package.remaining_lessons += 1
             package.save()
             lesson.attendees.remove(customer)
-            type_display = "yoga" if lesson.lesson_type == "YOGA" else "meditation"
+            type_display = lesson.get_lesson_type_display().lower()
             messages.success(request, f"Booking cancelled. 1 {type_display} session has been added back to your balance ({package.remaining_lessons} left).")
         else:
             # This shouldn't happen if they booked, but as a fallback:
@@ -195,10 +262,31 @@ def cancel_booking(request, lesson_id):
         return redirect(lessons_month_url(lesson))
 
 def packages(request):
+    """Render the packages purchase page with active and upcoming pricing."""
+    current_date = date.today()
+    is_new_pricing = current_date >= PRICING_2027_START_DATE
+
+    # Allow explicit schedule selection via query param (?pricing=2027 or ?pricing=2026)
+    pricing_param = request.GET.get('pricing', '').strip()
+    if pricing_param in ('2026', '2027'):
+        active_schedule = pricing_param
+        active_options = get_package_options(schedule=pricing_param)
+    else:
+        active_schedule = '2027' if is_new_pricing else '2026'
+        active_options = get_package_options(target_date=current_date)
+
     return render(request, 'packages.html', {
         'session_email': request.session.get('customer_email'),
-        'yoga_options': [o for o in PACKAGE_OPTIONS if o['package_type'] == 'YOGA'],
-        'meditation_options': [o for o in PACKAGE_OPTIONS if o['package_type'] == 'MEDITATION'],
+        'yoga_options': [o for o in active_options if o['package_type'] == 'YOGA'],
+        'meditation_options': [o for o in active_options if o['package_type'] == 'MEDITATION'],
+        'workshop_options': [
+            o for o in active_options if o['package_type'] in ('WORKSHOP_4H', 'WORKSHOP_8H')
+        ],
+        'active_schedule': active_schedule,
+        'is_new_pricing': is_new_pricing,
+        'pricing_2027_start_date': PRICING_2027_START_DATE,
+        'options_2026': PACKAGE_OPTIONS_2026,
+        'options_2027': PACKAGE_OPTIONS_2027,
         'form': request.session.pop('signup_form', {}),
     })
 
@@ -253,13 +341,18 @@ def register(request):
 
 @require_POST
 def buy_package(request):
+    """Process a package purchase for the logged-in customer."""
     email = request.session.get('customer_email')
     customer = Customer.objects.filter(email__iexact=email).first() if email else None
     if customer is None:
         messages.error(request, "Please log in or create an account before buying a package.")
         return redirect('packages')
 
-    option = PACKAGES_BY_KEY.get(request.POST.get('package', ''))
+    package_key = request.POST.get('package', '').strip()
+    schedule_param = request.POST.get('pricing_schedule', '').strip()
+    purchase_date = date.today()
+
+    option = get_package_by_key(package_key, target_date=purchase_date, schedule=schedule_param or None)
     if option is None:
         messages.error(request, "Please choose a package.")
         return redirect('packages')
@@ -269,6 +362,7 @@ def buy_package(request):
         package_type=option['package_type'],
         total_lessons=option['lessons'],
         remaining_lessons=option['lessons'],
+        purchase_date=purchase_date,
         price_paid=option['price'],
     )
     messages.success(request, f"Successfully purchased {option['label']} for {option['price']}€.")

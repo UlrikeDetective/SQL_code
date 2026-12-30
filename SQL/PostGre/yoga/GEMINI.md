@@ -65,11 +65,31 @@ python manage.py runserver
 
 ## Business Rules & Costs (Implemented in Models)
 
-### Lesson Packages (Income)
-- **Single Lesson:** 15.00 €
-- **3 Lessons:** 40.00 €
-- **5 Lessons:** 50.00 €
-- **10 Lessons:** 100.00 €
+### Lesson Packages (Income) & Price History
+
+#### 2026 Season (In effect through December 31, 2026)
+- **Morning Yoga:**
+  - Single Lesson: 15.00 €
+  - 3 Lessons: 40.00 €
+  - 5 Lessons: 55.00 € (50.00 € early draft)
+  - 10 Lessons: 100.00 €
+- **Sunset Meditation:**
+  - Single Session: 5.00 €
+  - 5 Sessions: 20.00 €
+
+#### 2027 Season (Effective 1st of January 2027)
+- **Morning Yoga:**
+  - Single Lesson: 17.00 €
+  - 3 Lessons: 45.00 €
+  - 5 Lessons: 65.00 €
+  - 10 Lessons: 115.00 €
+- **Sunset Meditation:**
+  - Single Session: 7.00 €
+  - 3 Sessions: 20.00 € *(New)*
+  - 5 Sessions: 25.00 €
+- **Intensive Workshops (New in 2027):**
+  - Yoga Workshop (4 hours): 50.00 €
+  - Workshop (8 hours): 100.00 €
 
 ### Expense Structures
 - **Yoga Mats (Inventory):**

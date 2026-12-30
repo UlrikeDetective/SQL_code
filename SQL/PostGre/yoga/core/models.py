@@ -25,9 +25,12 @@ class Customer(models.Model):
         return self.name
 
 class Package(models.Model):
+    """Represents a pre-paid package of lessons or workshops purchased by a customer."""
     LESSON_TYPES = [
         ('YOGA', 'Yoga'),
         ('MEDITATION', 'Meditation'),
+        ('WORKSHOP_4H', 'Yoga Workshop (4 hours)'),
+        ('WORKSHOP_8H', 'Workshop (8 hours)'),
     ]
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='packages')
     package_type = models.CharField(max_length=20, choices=LESSON_TYPES, default='YOGA')
@@ -45,9 +48,12 @@ class Package(models.Model):
         return f"{self.customer.name} - {self.total_lessons} {self.get_package_type_display()} pack ({self.remaining_lessons} left)"
 
 class Lesson(models.Model):
+    """Represents a scheduled yoga lesson, meditation session, or workshop."""
     LESSON_TYPES = [
         ('YOGA', 'Yoga'),
         ('MEDITATION', 'Meditation'),
+        ('WORKSHOP_4H', 'Yoga Workshop (4 hours)'),
+        ('WORKSHOP_8H', 'Workshop (8 hours)'),
     ]
     lesson_type = models.CharField(max_length=20, choices=LESSON_TYPES, default='YOGA')
     date = models.DateField()
