@@ -9,16 +9,16 @@ django.setup()
 
 from core.models import Expense
 
-def seed_december_expenses():
-    # Adding December 2026 Social Security & other expenses
-    december_expenses = [
-        {'date': date(2026, 12, 5), 'category': 'SOCIAL', 'amount': Decimal('230.00'), 'description': 'RETA Social Security December'},
-        {'date': date(2026, 12, 10), 'category': 'ADS', 'amount': Decimal('75.00'), 'description': 'Instagram Ads - December Promo'},
-        {'date': date(2026, 12, 15), 'category': 'GAS', 'amount': Decimal('90.00'), 'description': 'Gas to Tarifa Beach'},
-        {'date': date(2026, 12, 20), 'category': 'INSURANCE', 'amount': Decimal('30.00'), 'description': 'Professional Liability Insurance (Monthly)'},
+def seed_january_expenses():
+    # Adding January 2027 Social Security & other expenses
+    january_expenses = [
+        {'date': date(2027, 1, 5), 'category': 'SOCIAL', 'amount': Decimal('230.00'), 'description': 'RETA Social Security January'},
+        {'date': date(2027, 1, 10), 'category': 'ADS', 'amount': Decimal('75.00'), 'description': 'Instagram Ads - January Promo'},
+        {'date': date(2027, 1, 15), 'category': 'GAS', 'amount': Decimal('90.00'), 'description': 'Gas to Tarifa Beach'},
+        {'date': date(2027, 1, 20), 'category': 'INSURANCE', 'amount': Decimal('30.00'), 'description': 'Professional Liability Insurance (Monthly)'},
     ]
     
-    for ex in december_expenses:
+    for ex in january_expenses:
         Expense.objects.get_or_create(
             date=ex['date'],
             category=ex['category'],
@@ -26,7 +26,7 @@ def seed_december_expenses():
             description=ex['description']
         )
     
-    print(f"Successfully seeded {len(december_expenses)} expenses for December 2026.")
+    print(f"Successfully seeded {len(january_expenses)} expenses for January 2027.")
 
 if __name__ == "__main__":
-    seed_december_expenses()
+    seed_january_expenses()
